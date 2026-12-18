@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Báo Cáo Ngành Hàng — Baby Clothing · Quần Áo Trẻ Em 0–6 Tuổi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --sw:236px; --p:#22344D; --s:#6E9C86; --g:#F0A868;
+    --bg:#F8F4EE; --card:#FFFFFF; --text:#22344D; --muted:#6E7B8C;
+    --border:#E3DCD2; --accent:#FDF7EF; --green:#2E8B6B; --red:#C0563F;
+    --radius:8px; --cream:#FFF8EF;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Lexend',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+
+  .sidebar{position:fixed;top:0;left:0;width:var(--sw);height:100vh;background:var(--p);color:#fff;overflow-y:auto;z-index:100;padding:0 0 2rem}
+  .sidebar-brand{padding:1.5rem 1.2rem 1rem;border-bottom:1px solid rgba(255,255,255,.1)}
+  .sidebar-logo{font-size:1.05rem;font-weight:700;color:var(--cream);letter-spacing:-.5px;margin-bottom:.2rem}
+  .sidebar-brand .brand-name{font-size:.7rem;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:1px}
+  .sidebar-brand .brand-title{font-size:.78rem;color:rgba(255,255,255,.8);margin-top:.2rem}
+  .sidebar nav ul{list-style:none;padding:.5rem 0}
+  .sidebar nav ul li a{display:flex;align-items:center;gap:.6rem;padding:.65rem 1.2rem;color:rgba(255,255,255,.72);text-decoration:none;font-size:.8rem;border-left:3px solid transparent;transition:all .2s}
+  .sidebar nav ul li a:hover,.sidebar nav ul li a.active{background:rgba(240,168,104,.16);color:var(--g);border-left-color:var(--g)}
+  .sidebar nav ul li a i{width:16px;text-align:center;opacity:.7}
+
+  .main-content{margin-left:var(--sw);min-height:100vh}
+
+  .header-banner{background:linear-gradient(135deg,rgba(34,52,77,.95),rgba(110,156,134,.85));min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;padding:2.2rem 3rem}
+  .header-banner .badge{display:inline-block;background:var(--g);color:#22344D;font-size:.7rem;font-weight:600;padding:.3rem .8rem;border-radius:20px;text-transform:uppercase;letter-spacing:1px;margin-bottom:.8rem;width:fit-content}
+  .header-banner h1{font-size:1.75rem;font-weight:700;color:var(--cream);line-height:1.3;margin-bottom:.4rem}
+  .header-banner p{color:rgba(255,248,239,.82);font-size:.85rem}
+  .header-meta{display:flex;gap:1.5rem;margin-top:1rem;flex-wrap:wrap}
+  .header-meta span{color:rgba(240,168,104,.95);font-size:.78rem;display:flex;align-items:center;gap:.4rem}
+
+  section{padding:2.2rem 3rem;border-bottom:1px solid var(--border)}
+  section:last-of-type{border-bottom:none}
+  .section-title{font-size:1.25rem;font-weight:600;color:var(--p);margin-bottom:.35rem;display:flex;align-items:center;gap:.6rem}
+  .section-title i{color:var(--s);font-size:1.05rem}
+  .section-subtitle{color:var(--muted);font-size:.83rem;margin-bottom:1.5rem}
+  .sub-title{font-size:.95rem;font-weight:500;color:var(--p);margin:1.6rem 0 .7rem;display:flex;align-items:center;gap:.5rem}
+  .sub-title i{color:var(--s)}
+
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:1.2rem 0}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.2rem 0}
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin:1.2rem 0}
+
+  .metric-card{background:var(--card);border-radius:var(--radius);padding:1.1rem;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  .metric-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:.7rem;font-size:1.05rem}
+  .metric-value{font-size:1.35rem;font-weight:700;color:var(--p);line-height:1.2}
+  .metric-label{font-size:.76rem;color:var(--muted);margin-top:.3rem}
+  .metric-trend{font-size:.74rem;margin-top:.45rem;display:flex;align-items:center;gap:.3rem}
+  .trend-up{color:var(--green)} .trend-down{color:var(--red)}
+
+  .highlight{background:var(--accent);border-left:4px solid var(--s);padding:1.1rem 1.4rem;border-radius:0 var(--radius) var(--radius) 0;margin:1.3rem 0}
+  .highlight.success{background:#EAF6F0;border-color:var(--green)}
+  .highlight.warning{background:#FFF4E6;border-color:var(--g)}
+  .highlight.strategy-highlight{background:linear-gradient(135deg,#EEF3F8,#FDF7EF);border-color:var(--p)}
+  .highlight strong{color:var(--p);font-weight:600}
+
+  .table-container{overflow-x:auto;margin:1rem 0;border-radius:var(--radius);border:1px solid var(--border)}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  thead tr{background:var(--p);color:var(--cream)}
+  thead th{padding:.7rem 1rem;text-align:left;font-weight:500;white-space:nowrap}
+  tbody tr{border-bottom:1px solid var(--border)}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr:nth-child(even){background:var(--bg)}
+  tbody td{padding:.6rem 1rem;vertical-align:top}
+
+  .chart-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;margin:1.2rem 0}
+  .chart-box h4{font-size:.83rem;font-weight:500;color:var(--muted);margin-bottom:.7rem}
+  .chart-box canvas{max-height:380px!important}
+
+  .cert-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.2rem 0}
+  .cert-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem}
+  .cert-card h4{font-size:.86rem;font-weight:600;color:var(--p);margin-bottom:.6rem;padding-bottom:.4rem;border-bottom:2px solid var(--g)}
+  .cert-row{display:flex;justify-content:space-between;gap:.5rem;padding:.32rem 0;border-bottom:1px solid var(--border);font-size:.78rem}
+  .cert-row:last-child{border-bottom:none}
+  .cert-name{font-weight:500;color:var(--p);flex:1}
+  .cert-type{font-size:.68rem;padding:.13rem .4rem;border-radius:3px;white-space:nowrap;font-weight:500}
+  .cert-mandatory{background:#FEE2E2;color:#991B1B}
+  .cert-important{background:#FFF3CD;color:#856404}
+  .cert-recommended{background:#D1FAE5;color:#065F46}
+
+  .data-note{font-size:.74rem;color:var(--muted);margin-top:.7rem;font-style:italic}
+
+  footer{background:var(--p);color:#fff;padding:2rem 3rem 1.4rem}
+  .footer-brand-block .foot-logo{font-size:1rem;font-weight:700;color:var(--g);letter-spacing:-.5px;margin-bottom:.5rem}
+  .footer-brand-block p{font-size:.8rem;color:rgba(255,255,255,.6);line-height:1.6;max-width:760px}
+  .foot-bottom{border-top:1px solid rgba(255,255,255,.1);margin-top:1.5rem;padding-top:1rem;font-size:.74rem;color:rgba(255,255,255,.4);text-align:center}
+
+  .source-list{margin-top:1.6rem;padding-top:1.2rem;border-top:2px solid var(--border)}
+  .source-list ol{font-size:.8rem;line-height:1.85;padding-left:1.2rem}
+
+    .rank-list{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1.3rem;margin:1.1rem 0}
+  .rank-item{display:flex;gap:.85rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--border)}
+  .rank-item:last-child{border-bottom:none}
+  .rank-no{width:26px;height:26px;border-radius:50%;background:var(--bg);color:var(--p);font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .rank-item.top1 .rank-no{background:var(--g);color:#22344D}
+  .rank-item.top1 .rank-value{color:#B5651D}
+  .rank-body{flex:1;min-width:0}
+  .rank-head{display:flex;align-items:center;gap:.5rem;font-size:.82rem;margin-bottom:.3rem}
+  .rank-name{font-weight:500;color:var(--p)}
+  .rank-region{font-size:.67rem;color:var(--muted);background:var(--bg);padding:.1rem .45rem;border-radius:10px;white-space:nowrap}
+  .rank-value{margin-left:auto;font-weight:700;color:var(--p);font-size:.82rem;font-variant-numeric:tabular-nums}
+  .rank-bar-track{height:9px;background:#EDE6DC;border-radius:5px;overflow:hidden}
+  .rank-bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#8FBFA8,#22344D)}
+  .rank-item.top1 .rank-bar-fill{background:linear-gradient(90deg,#F5C98A,#E39A3B)}
+
+@media(max-width:900px){
+    .sidebar{width:200px;--sw:200px}
+    .grid-3,.grid-4,.cert-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:720px){
+    .sidebar{transform:translateX(-100%)}
+    .main-content{margin-left:0}
+    .grid-2,.grid-3,.grid-4,.cert-grid{grid-template-columns:1fr}
+    section{padding:1.4rem}
+    .header-banner{padding:1.4rem}
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-logo">BABY<br>CLOTHING</div>
+    <div class="brand-name">Industry Report</div>
+    <div class="brand-title">Quần áo trẻ em 0–6 tuổi</div>
+  </div>
+  <nav>
+    <ul>
+      <li><a href="#sec1"><i class="fa-solid fa-flag"></i> Tóm tắt điều hành</a></li>
+      <li><a href="#sec2"><i class="fa-solid fa-chart-line"></i> Xu hướng ngành</a></li>
+      <li><a href="#sec3"><i class="fa-solid fa-award"></i> Sản phẩm &amp; cơ hội</a></li>
+      <li><a href="#sec4"><i class="fa-solid fa-map-location-dot"></i> Phân phối thị trường</a></li>
+      <li><a href="#sec5"><i class="fa-solid fa-magnifying-glass"></i> Từ khóa tìm kiếm</a></li>
+      <li><a href="#sec6"><i class="fa-solid fa-medal"></i> Thế mạnh Việt Nam</a></li>
+      <li><a href="#sec7"><i class="fa-solid fa-certificate"></i> Chứng chỉ thị trường</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<div class="main-content">
+
+  <div class="header-banner">
+    <span class="badge">Industry Report · Alibaba.com · Danh mục Baby Clothing</span>
+    <h1>Quần Áo Trẻ Em 0–6 Tuổi<br>Báo Cáo Tiềm Năng Ngành Hàng</h1>
+    <p>Xu hướng ngành · cơ hội sản phẩm · quốc gia có nhu cầu cao nhất · từ khóa · thế mạnh nhà sản xuất Việt Nam</p>
+    <div class="header-meta">
+      <span><i class="fa-solid fa-calendar"></i> Dữ liệu 12/2026</span>
+      <span><i class="fa-solid fa-map-marker-alt"></i> Việt Nam</span>
+      <span><i class="fa-solid fa-database"></i> Nguồn: Alibaba.com Analytics Pro</span>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <section id="sec1">
+    <h2 class="section-title"><i class="fa-solid fa-flag"></i> Chương 1: Tóm Tắt Điều Hành</h2>
+    <p class="section-subtitle">Bốn chỉ số quyết định của ngành hàng Baby Clothing trên Alibaba.com</p>
+
+    <div class="grid-4">
+      <div class="metric-card">
+        <div class="metric-icon" style="background:#EAF6F0;color:#2E8B6B"><i class="fa-solid fa-bolt"></i></div>
+        <div class="metric-value">28,301</div>
+        <div class="metric-label">Chỉ số cơ hội kinh doanh hàng năm</div>
+        <div class="metric-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +180.20% so với cùng kỳ</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:#FDECEA;color:#C0563F"><i class="fa-solid fa-warehouse"></i></div>
+        <div class="metric-value">208</div>
+        <div class="metric-label">Chỉ số quy mô nhà cung cấp hàng năm</div>
+        <div class="metric-trend trend-down"><i class="fa-solid fa-arrow-down"></i> −12.59% so với cùng kỳ</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:#EEF3F8;color:#22344D"><i class="fa-solid fa-ship"></i></div>
+        <div class="metric-value">$345,778 triệu</div>
+        <div class="metric-label">Quy mô xuất khẩu hàng hóa Việt Nam (2023)</div>
+        <div class="metric-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> CAGR 3 năm: 15.1%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:#FFF4E6;color:#B5651D"><i class="fa-solid fa-trophy"></i></div>
+        <div class="metric-value">21.7%</div>
+        <div class="metric-label">Thị phần cơ hội kinh doanh — 🇺🇸 Hoa Kỳ</div>
+        <div class="metric-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +212.4% so với cùng kỳ</div>
+      </div>
+    </div>
+
+    <div class="highlight strategy-highlight">
+      <strong>🔥 Điểm mạnh nhất của ngành:</strong> Nhu cầu đang <strong>tăng 180.20%</strong> trong khi số lượng nhà cung cấp <strong>giảm 12.59%</strong>. Cầu vượt cung — đây là thời điểm thuận lợi để nhà sản xuất Việt Nam tham gia.
+    </div>
+
+    <div class="highlight">
+      <strong>🎯 Ba điểm cần nắm:</strong> (1) <strong>Baby bodysuit</strong> và <strong>Baby Clothing Sets</strong> là hai danh mục dẫn đầu, chiếm gần như toàn bộ cơ hội kinh doanh của ngành; (2) <strong>Hoa Kỳ chiếm 21.7%</strong> thị phần cơ hội kinh doanh — gấp gần 9 lần quốc gia đứng thứ hai (Brazil 2.5%); (3) từ khóa <em>"baby cloth girl 0–12 month"</em> có chỉ số cung bằng 0 trong khi chỉ mục tìm kiếm đạt 2,317 — khoảng trống chưa ai khai thác.
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="sec2">
+    <h2 class="section-title"><i class="fa-solid fa-chart-line"></i> Chương 2: Xu Hướng Ngành</h2>
+    <p class="section-subtitle">Tăng trưởng cơ hội kinh doanh và quy mô nguồn cung của danh mục Baby Clothing</p>
+
+    <div class="chart-box">
+      <h4>Tăng trưởng so với cùng kỳ — cơ hội kinh doanh vs quy mô nhà cung cấp</h4>
+      <canvas id="trendChart"></canvas>
+    </div>
+
+    <div class="highlight">
+      <strong>💡 Định nghĩa chỉ số:</strong> "Chỉ số cơ hội kinh doanh" bao gồm các lượt truy vấn MC, lượt truy vấn RFQ và các đơn hàng trực tiếp thông qua nút "Mua ngay". Đây là thước đo tổng hợp của toàn bộ nhu cầu phát sinh trong danh mục.
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead><tr><th>Chỉ số</th><th>Giá trị</th><th>Tăng trưởng so với cùng kỳ</th><th>Hàm ý</th></tr></thead>
+        <tbody>
+          <tr><td>Chỉ số cơ hội kinh doanh hàng năm</td><td><strong>28,301</strong></td><td class="trend-up"><strong>+180.20%</strong></td><td>Nhu cầu tăng vọt</td></tr>
+          <tr><td>Chỉ số quy mô nhà cung cấp hàng năm</td><td>208</td><td class="trend-down"><strong>−12.59%</strong></td><td>Nguồn cung thu hẹp</td></tr>
+          <tr><td>Quy mô xuất khẩu hàng hóa Việt Nam (2023)</td><td>$345,778 triệu</td><td class="trend-up">CAGR 3 năm 15.1%</td><td>Nền tảng xuất khẩu vững</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="data-note">Nguồn: Alibaba.com Analytics Pro — báo cáo ngành hàng Baby Clothing, quốc gia Việt Nam.</p>
+
+    <div class="highlight success">
+      <strong>✅ Thị trường nền:</strong> Ngành baby apparel toàn cầu ước đạt <strong>$45.53 tỷ (2025)</strong>, dự báo đạt $56.94 tỷ vào 2035 (CAGR 2.23%). Khu vực châu Á – Thái Bình Dương là thị trường lớn nhất.
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="sec3">
+    <h2 class="section-title"><i class="fa-solid fa-award"></i> Chương 3: Sản Phẩm &amp; Cơ Hội Kinh Doanh</h2>
+    <p class="section-subtitle">Danh mục nào đang tạo ra cơ hội lớn nhất — và cầu đang vượt cung ở đâu</p>
+
+    <h3 class="sub-title"><i class="fa-solid fa-ranking-star"></i> Cơ hội kinh doanh theo danh mục</h3>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>#</th><th>Danh mục cấp thấp nhất</th><th>Chỉ số cơ hội kinh doanh hàng năm</th><th>So với cùng kỳ</th></tr></thead>
+        <tbody>
+          <tr style="background:#EAF6F0"><td>1</td><td><strong>Baby bodysuit</strong></td><td><strong>18,359</strong></td><td>0.00%</td></tr>
+          <tr style="background:#EAF6F0"><td>2</td><td><strong>Baby Clothing Sets</strong></td><td><strong>13,650</strong></td><td>0.04%</td></tr>
+          <tr><td>3</td><td>Baby tops</td><td>5,236</td><td>0.00%</td></tr>
+          <tr><td>4</td><td>Baby bottoms</td><td>1,813</td><td>0.00%</td></tr>
+          <tr><td>5</td><td>Baby Underwear</td><td>964</td><td>−1.90%</td></tr>
+          <tr><td>6</td><td>Other Baby Clothing</td><td>668</td><td><strong>+214.07%</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title"><i class="fa-solid fa-arrows-left-right"></i> Danh mục nổi bật — chỉ số cầu &amp; cung</h3>
+    <div class="table-container">
+      <table>
+        <thead><tr><th>#</th><th>Danh mục &amp; từ khóa</th><th>Danh mục cấp thấp nhất</th><th>Chỉ số cầu</th><th>Chỉ số cung</th><th>Cầu/cung</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>baby clothes | baby bodysuit | baby rompers</td><td>Baby bodysuit</td><td><strong>769.10</strong> (+4.6%)</td><td>131.90 (+3.0%)</td><td>5.8×</td></tr>
+          <tr><td>2</td><td>baby clothes | baby clothing sets | kids clothing</td><td>Baby Clothing Sets</td><td><strong>619.96</strong> (+18.4%)</td><td>106.29 (+14.1%)</td><td>5.8×</td></tr>
+          <tr><td>3</td><td>baby bibs | kids clothing | baby clothes</td><td>Baby tops</td><td>235.81 (+0.2%)</td><td>116.08 (+5.6%)</td><td>2.0×</td></tr>
+          <tr><td>4</td><td>baby clothes | kids clothing | baby bottoms</td><td>Baby bottoms</td><td>81.95 (+7.6%)</td><td>58.77 (+3.5%)</td><td>1.4×</td></tr>
+          <tr><td>5</td><td>bamboo pajamas | custom bamboo pajamas | babi pajama</td><td>Baby Underwear</td><td>42.99 (+3.5%)</td><td>36.51 (+14.5%)</td><td>1.2×</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="chart-box">
+      <h4>Chỉ số cầu vs chỉ số cung theo danh mục</h4>
+      <canvas id="demandChart"></canvas>
+    </div>
+
+    <div class="highlight success">
+      <strong>✅ Nhận định:</strong> Ở cả 5 danh mục, chỉ số cầu đều cao hơn chỉ số cung. Hai danh mục mạnh nhất là <strong>Baby bodysuit</strong> (769.10 so với 131.90) và <strong>Baby Clothing Sets</strong> (619.96 so với 106.29) — tỷ lệ cầu/cung 5.8 lần, cũng là hai danh mục có tăng trưởng cầu dương. <strong>Other Baby Clothing</strong> tăng <strong>+214.07%</strong> so với cùng kỳ — phân khúc mới cần theo dõi.
+    </div>
+    <p class="data-note">Nguồn: Alibaba.com Analytics Pro — danh mục Baby Clothing. Cột "Cầu/cung" là tỷ lệ tính từ chỉ số cầu chia chỉ số cung.</p>
+  </section>
+
+  <!-- 4 -->
+  <section id="sec4">
+    <h2 class="section-title"><i class="fa-solid fa-map-location-dot"></i> Chương 4: Phân Phối Thị Trường Trên Alibaba.com</h2>
+    <p class="section-subtitle">Thị phần cơ hội kinh doanh theo quốc gia — danh mục Baby Clothing, quốc gia Việt Nam</p>
+
+    <div class="grid-4">
+      <div class="metric-card">
+        <div class="metric-icon" style="background:#EAF6F0;color:#2E8B6B"><i class="fa-solid fa-trophy"></i></div>
+        <div class="metric-value">21.7%</div>
+        <div class="metric-label">🇺🇸 Hoa Kỳ — thị phần cơ hội kinh doanh lớn nhất</div>
+        <div class="metric-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +212.4% so với cùng kỳ</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:#EEF3F8;color:#22344D"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="metric-value">41.9%</div>
+        <div class="metric-label">Tổng thị phần của 10 quốc gia đứng đầu</div>
+        <div class="metric-trend"><i class="fa-solid fa-globe"></i> Phần còn lại: các thị trường khác</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:#FFF4E6;color:#B5651D"><i class="fa-solid fa-bolt"></i></div>
+        <div class="metric-value">+870.4%</div>
+        <div class="metric-label">🇮🇱 Israel — tăng trưởng nhanh nhất top 10</div>
+        <div class="metric-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> Thị phần 2.0%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:#F3EFFA;color:#6B4FA0"><i class="fa-solid fa-earth-asia"></i></div>
+        <div class="metric-value">2</div>
+        <div class="metric-label">Quốc gia Đông Nam Á trong top 10 — 🇵🇭 Philippines · 🇮🇩 Indonesia</div>
+        <div class="metric-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +58.5% và +47.4%</div>
+      </div>
+    </div>
+
+    <h3 class="sub-title"><i class="fa-solid fa-ranking-star"></i> Top 10 quốc gia theo thị phần cơ hội kinh doanh</h3>
+    <div class="rank-list">
+      <div class="rank-item top1">
+        <div class="rank-no">1</div>
+        <div class="rank-body">
+          <div class="rank-head"><span class="rank-name">🇺🇸 Hoa Kỳ</span><span class="rank-region">+212.4%</span><span class="rank-value">21.7%</span></div>
+          <div class="rank-bar-track"><div class="rank-bar-fill" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="rank-item">
+        <div class="rank-no">2</div>
+        <div class="rank-body">
+          <div class="rank-head"><span class="rank-name">🇧🇷 Brazil</span><span class="rank-region">+25.0%</span><span class="rank-value">2.5%</span></div>
+          <div class="rank-bar-track"><div class="rank-bar-fill" style="width:11.5%"></div></div>
+        </div>
+      </div>
+      <div class="rank-item">
+        <div class="rank-no">3</div>
+        <div class="rank-body">
+          <div class="rank-head"><span class="rank-name">🇬🇧 Vương quốc Anh</span><span class="rank-region">+206.2%</span><span class="rank-value">2.4%</span></div>
+          <div class="rank-bar-track"><div class="rank-bar-fill" style="width:11.1%"></div></div>
+        </div>
+      </div>
+      <div class="rank-item">
+        <div class="rank-no">4</div>
+        <div class="rank-body">
+          <div class="rank-head"><span class="rank-name">🇨🇮 Bờ Biển Ngà</span><span class="rank-region">+41.3%</span><span class="rank-value">2.4%</span></div>
+          <div class="rank-bar-track"><div class="rank-bar-fill" style="width:11.1%"></div></div>
+        </div>
+      </div>
+      <div class="rank-item">
+        <div class="rank-no">5</div>
+        <div class="rank-body">
+          <div class="rank-head"><span class="rank-name">🇵🇭 Philippines</span><span class="rank-region">+58.5%</span><span class="rank-value">2.4%</span></div>
+          <div class="rank-bar-track"><div class="rank-bar-fill" style="width:11.1%"></div></div>
+        </div>
+      </div>
+      <div class="rank-item">
+        <div class="rank-no">6</div>
+        <div class="rank-body">
+          <div class="rank-head"><span class="rank-name">🇻🇪 Venezuela</span><span class="rank-region">+222.8%</span><span class="rank-value">2.2%</span></div>
+          <div class="rank-bar-track"><div class="rank-bar-fill" style="width:10.1%"></div></div>
+        </div>
+      </div>
+      <div class="rank-item">
+        <div class="rank-no">7</div>
+        <div class="rank-body">
+          <div class="rank-head"><span class="rank-name">🇮🇩 Indonesia</span><span class="rank-region">+47.4%</span><span class="rank-value">2.2%</span></div>
+          <div class="rank-bar-track"><div class="rank-bar-fill" style="width:10.1%"></div></div>
+        </div>
+      </div>
+      <div class="rank-item">
+        <div class="rank-no">8</div>
+        <div class="rank-body">
+          <div class="rank-head"><span class="rank-name">🇲🇽 Mexico</span><span class="rank-region">+105.0%</span><span class="rank-value">2.1%</span></div>
+          <div class="rank-bar-track"><div class="rank-bar-fill" style="width:9.7%"></div></div>
+        </div>
+      </div>
+      <div class="rank-item">
+        <div class="rank-no">9</div>
+        <div class="rank-body">
+          <div class="rank-head"><span class="rank-name">🇮🇱 Israel</span><span class="rank-region">+870.4%</span><span class="rank-value">2.0%</span></div>
+          <div class="rank-bar-track"><div class="rank-bar-fill" style="width:9.2%"></div></div>
+        </div>
+      </div>
+      <div class="rank-item">
+        <div class="rank-no">10</div>
+        <div class="rank-body">
+          <div class="rank-head"><span class="rank-name">🇦🇺 Úc</span><span class="rank-region">+181.2%</span><span class="rank-value">2.0%</span></div>
+          <div class="rank-bar-track"><div class="rank-bar-fill" style="width:9.2%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead><tr><th>#</th><th>Quốc gia</th><th>Chia sẻ cơ hội kinh doanh</th><th>Cơ hội kinh doanh so với cùng kỳ</th></tr></thead>
+        <tbody>
+          <tr style="background:#EAF6F0"><td>1</td><td>🇺🇸 Hoa Kỳ</td><td><strong>21.7%</strong></td><td class="trend-up"><strong>+212.4%</strong></td></tr>
+          <tr><td>2</td><td>🇧🇷 Brazil</td><td>2.5%</td><td class="trend-up">+25.0%</td></tr>
+          <tr><td>3</td><td>🇬🇧 Vương quốc Anh</td><td>2.4%</td><td class="trend-up">+206.2%</td></tr>
+          <tr><td>4</td><td>🇨🇮 Bờ Biển Ngà</td><td>2.4%</td><td class="trend-up">+41.3%</td></tr>
+          <tr><td>5</td><td>🇵🇭 Philippines</td><td>2.4%</td><td class="trend-up">+58.5%</td></tr>
+          <tr><td>6</td><td>🇻🇪 Venezuela</td><td>2.2%</td><td class="trend-up">+222.8%</td></tr>
+          <tr><td>7</td><td>🇮🇩 Indonesia</td><td>2.2%</td><td class="trend-up">+47.4%</td></tr>
+          <tr><td>8</td><td>🇲🇽 Mexico</td><td>2.1%</td><td class="trend-up">+105.0%</td></tr>
+          <tr><td>9</td><td>🇮🇱 Israel</td><td>2.0%</td><td class="trend-up"><strong>+870.4%</strong></td></tr>
+          <tr><td>10</td><td>🇦🇺 Úc</td><td>2.0%</td><td class="trend-up">+181.2%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight strategy-highlight">
+      <strong>🎯 Tâm điểm thị trường:</strong> <strong>Hoa Kỳ chiếm 21.7%</strong> cơ hội kinh doanh của toàn danh mục — gấp gần <strong>9 lần</strong> quốc gia đứng thứ hai (Brazil 2.5%). Đây là thị trường phải ưu tiên số một. 10 quốc gia đứng đầu cộng lại chiếm <strong>41.9%</strong>, phần còn lại <strong>58.1%</strong> nằm rải rác ở nhiều thị trường nhỏ.
+    </div>
+
+    <div class="highlight success">
+      <strong>✅ Điểm đáng chú ý:</strong> Trong 10 quốc gia dẫn đầu, <strong>9/10 đang tăng trưởng dương</strong> so với cùng kỳ. Nổi bật nhất là <strong>Israel (+870.4%)</strong>, <strong>Venezuela (+222.8%)</strong> và <strong>Vương quốc Anh (+206.2%)</strong>. Hai thị trường Đông Nam Á góp mặt là <strong>Philippines (2.4%, +58.5%)</strong> và <strong>Indonesia (2.2%, +47.4%)</strong>.
+    </div>
+
+    <p class="data-note">Nguồn: Alibaba.com Analytics Pro — "Phân phối thị trường trên Alibaba.com", danh mục Baby Clothing, quốc gia Việt Nam (báo cáo ngành hàng ngày 18/12/2026). Cột "Chia sẻ cơ hội kinh doanh" là tỷ trọng cơ hội kinh doanh của quốc gia trong toàn danh mục; cột "Cơ hội kinh doanh so với cùng kỳ" là mức tăng trưởng so với kỳ trước.</p>
+  </section>
+
+  <!-- 5 -->
+  <section id="sec5">
+    <h2 class="section-title"><i class="fa-solid fa-magnifying-glass"></i> Chương 5: Từ Khóa Tìm Kiếm</h2>
+    <p class="section-subtitle">Top 20 từ khóa được buyer tìm kiếm nhiều nhất trong danh mục Baby Clothing</p>
+
+    <div class="table-container">
+      <table>
+        <thead><tr><th>#</th><th>Từ khóa</th><th>Chỉ mục tìm kiếm</th><th>Chỉ số lượt nhấp</th><th>Tỷ lệ nhấp</th><th>Chỉ số cung</th></tr></thead>
+        <tbody>
+          <tr style="background:#EAF6F0"><td>1</td><td>babi cloth</td><td><strong>5,764</strong></td><td>343</td><td>1.7%</td><td>31</td></tr>
+          <tr style="background:#EAF6F0"><td>2</td><td>babi cloth</td><td>2,791</td><td>175</td><td>1.8%</td><td>31</td></tr>
+          <tr><td>3</td><td>babi cloth girl 012 month</td><td>2,317</td><td>137</td><td>1.7%</td><td><strong>0</strong></td></tr>
+          <tr><td>4</td><td>kid cloth</td><td>2,282</td><td>121</td><td>1.4%</td><td>27</td></tr>
+          <tr><td>5</td><td>babi bodysuit</td><td>2,243</td><td>146</td><td>1.9%</td><td>15</td></tr>
+          <tr><td>6</td><td>kid cloth</td><td>2,236</td><td>118</td><td>1.4%</td><td>27</td></tr>
+          <tr><td>7</td><td>babi cloth set</td><td>2,079</td><td>163</td><td>2.5%</td><td>31</td></tr>
+          <tr><td>8</td><td>babi romper</td><td>1,948</td><td>148</td><td>2.4%</td><td>32</td></tr>
+          <tr><td>9</td><td>newborn babi cloth set</td><td>1,629</td><td>135</td><td>2.7%</td><td>15</td></tr>
+          <tr><td>10</td><td>babi</td><td>1,547</td><td>78</td><td>1.3%</td><td>10</td></tr>
+          <tr><td>11</td><td>ropa de bebe</td><td>1,488</td><td>101</td><td>2.0%</td><td>3</td></tr>
+          <tr><td>12</td><td>ropa de beb</td><td>1,350</td><td>98</td><td>2.3%</td><td><strong>0</strong></td></tr>
+          <tr><td>13</td><td>babi</td><td>1,152</td><td>57</td><td>1.3%</td><td>10</td></tr>
+          <tr style="background:#FFF4E6"><td>14</td><td>bamboo pajama</td><td>1,134</td><td>110</td><td><strong>3.4%</strong></td><td>7</td></tr>
+          <tr><td>15</td><td>pijama</td><td>1,134</td><td>36</td><td>0.7%</td><td>4</td></tr>
+          <tr><td>16</td><td>babi girl cloth</td><td>1,118</td><td>67</td><td>1.7%</td><td>21</td></tr>
+          <tr><td>17</td><td>kid cloth wholesal</td><td>1,085</td><td>48</td><td>1.1%</td><td>11</td></tr>
+          <tr><td>18</td><td>new born babi cloth</td><td>1,057</td><td>75</td><td>2.2%</td><td>13</td></tr>
+          <tr><td>19</td><td>babi cloth girl 012 month</td><td>961</td><td>71</td><td>2.3%</td><td><strong>0</strong></td></tr>
+          <tr><td>20</td><td>babi bib</td><td>921</td><td>72</td><td>2.5%</td><td>29</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight">
+      <strong>💡 Ba nhóm từ khóa đáng chú ý:</strong><br>
+      • <strong>Cung bằng 0:</strong> "babi cloth girl 012 month" và "ropa de beb" có chỉ số cung = 0 trong khi chỉ mục tìm kiếm đạt 2,317 và 1,350 → <em>cơ hội chưa ai khai thác</em>.<br>
+      • <strong>Tỷ lệ nhấp cao nhất:</strong> "bamboo pajama" đạt 3.4% với chỉ số cung chỉ 7 → sản phẩm bamboo được buyer quan tâm rõ rệt.<br>
+      • <strong>Tiếng Tây Ban Nha:</strong> "ropa de bebe", "ropa de beb", "pijama" cho thấy nhu cầu đáng kể từ thị trường nói tiếng Tây Ban Nha.
+    </div>
+    <p class="data-note">Nguồn: Alibaba.com Analytics Pro — danh mục Baby Clothing. Từ khóa được giữ nguyên như hiển thị trên báo cáo gốc. <strong>"babi"</strong> là biến thể thực sự mà buyer gõ thay cho "baby" (13/20 từ khóa ở bảng trên dùng dạng này). Một số từ khóa khác bị giới hạn ký tự khi hiển thị — "wholesal" = wholesale, "012 month" = 0–12 month, "ropa de beb" = ropa de bebé — đây là do cắt ký tự, không phải lỗi chính tả. Khi đặt tên sản phẩm nên dùng cách viết chuẩn "baby".</p>
+  </section>
+
+  <!-- 6 -->
+  <section id="sec6">
+    <h2 class="section-title"><i class="fa-solid fa-medal"></i> Chương 6: Thế Mạnh Nhà Sản Xuất Việt Nam</h2>
+    <p class="section-subtitle">Năng lực đã được chứng minh ở những thị trường khó nhất</p>
+
+    <div class="grid-3">
+      <div class="metric-card">
+        <div class="metric-icon" style="background:#EEF3F8;color:#22344D"><i class="fa-solid fa-trophy"></i></div>
+        <div class="metric-value" style="font-size:.95rem">#1 nhà cung cấp may mặc vào Mỹ</div>
+        <p style="font-size:.79rem;color:var(--muted);margin-top:.5rem">Năm 2025, hàng dệt kim HS 61 đạt <strong>$9.84 tỷ</strong> và không dệt kim HS 62 đạt <strong>$7.18 tỷ</strong>.</p>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:#EAF6F0;color:#2E8B6B"><i class="fa-solid fa-ranking-star"></i></div>
+        <div class="metric-value" style="font-size:.95rem">Vượt Trung Quốc về thị phần</div>
+        <p style="font-size:.79rem;color:var(--muted);margin-top:.5rem">7 tháng đầu 2025, Việt Nam chiếm <strong>20.6%</strong> giá trị nhập khẩu may mặc của Mỹ.</p>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:#FFF4E6;color:#B5651D"><i class="fa-solid fa-shirt"></i></div>
+        <div class="metric-value" style="font-size:.95rem">#3 babywear vào Mỹ</div>
+        <p style="font-size:.79rem;color:var(--muted);margin-top:.5rem">Năm 2024 đạt <strong>$341.8 triệu</strong>, chiếm <strong>16.7%</strong> — sau Trung Quốc và Ấn Độ.</p>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:#F3EFFA;color:#6B4FA0"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+        <div class="metric-value" style="font-size:.95rem">Smocked thủ công</div>
+        <p style="font-size:.79rem;color:var(--muted);margin-top:.5rem">Cụm nhà máy chuyên hand-smocked, hand-embroidered: Babeeni, K-Embroidery (từ 1996), Lotus Smock.</p>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:#FDECEA;color:#C0563F"><i class="fa-solid fa-hand-sparkles"></i></div>
+        <div class="metric-value" style="font-size:.95rem">MOQ thấp 15–30 sản phẩm</div>
+        <p style="font-size:.79rem;color:var(--muted);margin-top:.5rem">Phù hợp boutique và thương hiệu D2C — ngưỡng mà nhà máy quy mô lớn không phục vụ.</p>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:#EAF6F0;color:#2E8B6B"><i class="fa-solid fa-handshake"></i></div>
+        <div class="metric-value" style="font-size:.95rem">Lợi thế FTA</div>
+        <p style="font-size:.79rem;color:var(--muted);margin-top:.5rem"><strong>EVFTA:</strong> EU xóa ~85.6% thuế quan ngay khi có hiệu lực. <strong>CPTPP:</strong> xuất khẩu dệt may vào khối tăng <strong>22.5%</strong> (7/2024).</p>
+      </div>
+    </div>
+    <p class="data-note">Nguồn: World Bank WITS / UN Comtrade (US HS 61 &amp; 62, 2025); UN Comtrade (US babywear 2024, HS 6111 + 6209); FDI Intelligence (10/2025); VITAS; WTO Center — EVFTA.</p>
+  </section>
+
+  <!-- 7 -->
+  <section id="sec7">
+    <h2 class="section-title"><i class="fa-solid fa-certificate"></i> Chương 7: Chứng Chỉ Theo Thị Trường</h2>
+    <p class="section-subtitle">Yêu cầu kỹ thuật cốt lõi của ngành quần áo trẻ em</p>
+
+    <div class="cert-grid">
+      <div class="cert-card">
+        <h4>🇺🇸 Hoa Kỳ</h4>
+        <div class="cert-row"><span class="cert-name">CPSIA — Luật An toàn Sản phẩm Trẻ em</span><span class="cert-type cert-mandatory">Nền tảng</span></div>
+        <div class="cert-row"><span class="cert-name">CPC — Children's Product Certificate</span><span class="cert-type cert-mandatory">Nền tảng</span></div>
+        <div class="cert-row"><span class="cert-name">Kiểm nghiệm tại phòng lab được CPSC công nhận</span><span class="cert-type cert-mandatory">Nền tảng</span></div>
+        <div class="cert-row"><span class="cert-name">GOTS / Organic</span><span class="cert-type cert-recommended">Mở rộng premium</span></div>
+      </div>
+      <div class="cert-card">
+        <h4>🇪🇺 EU</h4>
+        <div class="cert-row"><span class="cert-name">REACH — giới hạn hóa chất</span><span class="cert-type cert-mandatory">Nền tảng</span></div>
+        <div class="cert-row"><span class="cert-name">Nhãn mác &amp; thông tin sản phẩm theo quy định EU</span><span class="cert-type cert-mandatory">Nền tảng</span></div>
+        <div class="cert-row"><span class="cert-name">EN71 (nếu có chi tiết dạng đồ chơi)</span><span class="cert-type cert-important">Lưu ý</span></div>
+        <div class="cert-row"><span class="cert-name">OEKO-TEX STANDARD 100 — Class I</span><span class="cert-type cert-recommended">Mở rộng premium</span></div>
+      </div>
+      <div class="cert-card">
+        <h4>🌏 Toàn cầu — phân khúc premium</h4>
+        <div class="cert-row"><span class="cert-name">OEKO-TEX STANDARD 100 Class I (sản phẩm em bé)</span><span class="cert-type cert-important">Chuẩn cao nhất</span></div>
+        <div class="cert-row"><span class="cert-name">GOTS — dệt hữu cơ</span><span class="cert-type cert-recommended">Mở rộng premium</span></div>
+        <div class="cert-row"><span class="cert-name">ISO 9001 / ISO 22000</span><span class="cert-type cert-recommended">Điểm cộng</span></div>
+      </div>
+    </div>
+    <p class="data-note">Nguồn: CPSC — Children's Product Certificate (cpsc.gov); OEKO-TEX STANDARD 100; CBI — buyer requirements for babywear.</p>
+
+    <div class="source-list">
+      <h3 class="sub-title"><i class="fa-solid fa-link"></i> Nguồn tham khảo</h3>
+      <ol>
+        <li><strong>Alibaba.com — Báo cáo ngành hàng (GGS Materials / Industry Report)</strong>, danh mục Baby Clothing, quốc gia Việt Nam, ngày tạo báo cáo 18/12/2026. Nguồn dữ liệu: Alibaba.com Analytics Pro.</li>
+        <li><strong>Alibaba.com Analytics Pro</strong> — phân bố buyer theo quốc gia, ngành Children's Clothing, nhà bán Việt Nam, kỳ tháng 11/2026.</li>
+        <li><strong>GMI</strong> — <a href="https://www.gminsights.com/industry-analysis/baby-apparel-market" target="_blank">Baby Apparel Market Size, Forecasts Report 2026–2035</a></li>
+        <li><strong>World Bank WITS / UN Comtrade</strong> — nhập khẩu may mặc của Mỹ theo HS 61 và HS 62 (2025); nhập khẩu babywear (HS 6111 + 6209, 2024).</li>
+        <li><strong>FDI Intelligence</strong> — <a href="https://www.fdiintelligence.com/content/82bb6d48-f7c4-4d61-b872-fce66ddc3fc5" target="_blank">Vietnam overtakes China as US's top apparel supplier</a> (10/2025)</li>
+        <li><strong>VITAS</strong> — xuất khẩu dệt may Việt Nam 2025 (~$46 tỷ, +5.6%).</li>
+        <li><strong>CPSC</strong> — <a href="https://www.cpsc.gov/Business--Manufacturing/Testing-Certification/Childrens-Product-Certificate" target="_blank">Children's Product Certificate</a></li>
+        <li><strong>OEKO-TEX</strong> — <a href="https://www.oeko-tex.com/en/our-standards/oeko-tex-standard-100/" target="_blank">OEKO-TEX® STANDARD 100</a></li>
+        <li><strong>WTO Center</strong> — <a href="https://wtocenter.vn/german-market/19092-evfta-opportunities-for-vietnamese-apparel-products" target="_blank">EVFTA opportunities for Vietnamese apparel products</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-brand-block">
+      <div class="foot-logo">INDUSTRY REPORT — BABY CLOTHING</div>
+      <p>Báo cáo tiềm năng ngành hàng quần áo trẻ em 0–6 tuổi trên Alibaba.com. Xu hướng ngành · cơ hội sản phẩm · quốc gia có nhu cầu cao nhất · từ khóa · thế mạnh nhà sản xuất Việt Nam.</p>
+    </div>
+    <div class="foot-bottom">© 2026 · Báo cáo ngành hàng · Baby Clothing · Quần áo trẻ em 0–6 tuổi · Dữ liệu 12/2026 · Quyền diễn giải cuối cùng thuộc về Alibaba.com</div>
+  </footer>
+</div>
+
+<script>
+function initChart(id, cfg){
+  var el = document.getElementById(id);
+  if(!el || typeof Chart === 'undefined'){
+    if(el) el.parentElement.innerHTML = '<div class="chart-fallback">Dữ liệu biểu đồ không khả dụng</div>';
+    return null;
+  }
+  try{
+    if(!cfg.options) cfg.options = {};
+    if(!cfg.options.plugins) cfg.options.plugins = {};
+    if(!cfg.options.plugins.legend) cfg.options.plugins.legend = {};
+    if(!cfg.options.plugins.legend.labels) cfg.options.plugins.legend.labels = {};
+    cfg.options.plugins.legend.labels.font = { family:'Lexend', size:11 };
+    return new Chart(el, cfg);
+  }catch(e){
+    el.parentElement.innerHTML = '<div class="chart-fallback">Biểu đồ không hiển thị được</div>';
+    return null;
+  }
+}
+
+window.addEventListener('load', function(){
+
+  initChart('trendChart', {
+    type:'bar',
+    data:{
+      labels:['Chỉ số cơ hội kinh doanh','Chỉ số quy mô nhà cung cấp'],
+      datasets:[{
+        label:'Tăng trưởng so với cùng kỳ (%)',
+        data:[180.20, -12.59],
+        backgroundColor:['#6E9C86','#C0563F'],
+        borderRadius:4
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true, aspectRatio:2.4,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        y:{ ticks:{ callback:function(v){ return v + '%'; } } },
+        x:{ grid:{ display:false } }
+      }
+    }
+  });
+
+  initChart('demandChart', {
+    type:'bar',
+    data:{
+      labels:['Baby bodysuit','Baby Clothing Sets','Baby tops','Baby bottoms','Baby Underwear'],
+      datasets:[
+        { label:'Chỉ số cầu', data:[769.10,619.96,235.81,81.95,42.99], backgroundColor:'#22344D', borderRadius:4 },
+        { label:'Chỉ số cung', data:[131.90,106.29,116.08,58.77,36.51], backgroundColor:'#F0A868', borderRadius:4 }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:true, aspectRatio:2.2,
+      plugins:{ legend:{ position:'bottom' } },
+      scales:{ y:{ beginAtZero:true }, x:{ grid:{ display:false } } }
+    }
+  });
+
+
+  var sections = document.querySelectorAll('section[id]');
+  var links = document.querySelectorAll('.sidebar nav a');
+  window.addEventListener('scroll', function(){
+    var y = window.scrollY + 80;
+    sections.forEach(function(s){
+      if(s.offsetTop <= y && s.offsetTop + s.offsetHeight > y){
+        links.forEach(function(l){ l.classList.remove('active'); });
+        var a = document.querySelector('.sidebar nav a[href="#' + s.id + '"]');
+        if(a) a.classList.add('active');
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>
